@@ -1,0 +1,928 @@
+!doctype html
+html lang=vi class=h-full
+ head
+  meta charset=UTF-8
+  meta name=viewport content=width=device-width, initial-scale=1.0
+  titleQuiz Hóa Học - Alcoholtitle
+  script src=httpscdn.tailwindcss.com3.4.17script
+  script src=_sdkelement_sdk.jsscript
+  script src=_sdkdata_sdk.jsscript
+  link href=httpsfonts.googleapis.comcss2family=Nunitowght@400;600;700;800&amp;display=swap rel=stylesheet
+  style
+     { font-family 'Nunito', sans-serif; }
+    
+    @keyframes slideIn {
+      from { opacity 0; transform translateY(20px); }
+      to { opacity 1; transform translateY(0); }
+    }
+    
+    @keyframes pulse {
+      0%, 100% { transform scale(1); }
+      50% { transform scale(1.05); }
+    }
+    
+    @keyframes correctAnswer {
+      0% { background-color #22c55e; transform scale(1); }
+      50% { transform scale(1.02); }
+      100% { background-color #22c55e; transform scale(1); }
+    }
+    
+    @keyframes wrongAnswer {
+      0%, 100% { transform translateX(0); }
+      25% { transform translateX(-5px); }
+      75% { transform translateX(5px); }
+    }
+    
+    @keyframes confetti {
+      0% { transform translateY(0) rotate(0deg); opacity 1; }
+      100% { transform translateY(-100px) rotate(720deg); opacity 0; }
+    }
+    
+    @keyframes bounce {
+      0%, 100% { transform translateY(0); }
+      50% { transform translateY(-10px); }
+    }
+    
+    .animate-slide-in { animation slideIn 0.5s ease-out forwards; }
+    .animate-pulse-custom { animation pulse 2s infinite; }
+    .animate-correct { animation correctAnswer 0.5s ease-out; }
+    .animate-wrong { animation wrongAnswer 0.3s ease-out; }
+    .animate-bounce-custom { animation bounce 0.5s ease-out; }
+    
+    .confetti-particle {
+      position absolute;
+      width 10px;
+      height 10px;
+      animation confetti 1s ease-out forwards;
+    }
+    
+    .glass-card {
+      background rgba(255, 255, 255, 0.95);
+      backdrop-filter blur(10px);
+      border 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .gradient-bg {
+      background linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+    }
+    
+    .option-btn {
+      transition all 0.3s ease;
+    }
+    
+    .option-btnhovernot(disabled) {
+      transform translateX(5px);
+      box-shadow 0 4px 15px rgba(102, 126, 234, 0.3);
+    }
+    
+    .score-badge {
+      background linear-gradient(135deg, #fbbf24, #f59e0b);
+      box-shadow 0 4px 15px rgba(251, 191, 36, 0.4);
+    }
+  style
+  stylebody { box-sizing border-box; }style
+ head
+ body class=h-full overflow-auto
+  div id=app class=min-h-full gradient-bg p-4
+   !-- Start Screen --
+   div id=start-screen class=max-w-lg mx-auto animate-slide-in
+    div class=glass-card rounded-3xl p-8 shadow-2xl
+     div class=text-center mb-8
+      div class=text-6xl mb-4
+       🧪
+      div
+      h1 id=game-title class=text-3xl font-extrabold text-purple-700 mb-2Quiz Hóa Họch1
+      p class=text-purple-500 font-semiboldChủ đề Alcoholp
+     div
+     div class=space-y-4 mb-8
+      div
+       label class=block text-purple-700 font-semibold mb-2👤 Họ và tênlabel input type=text id=player-name placeholder=Nhập họ tên của bạn class=w-full px-4 py-3 rounded-xl border-2 border-purple-200 focusborder-purple-500 focusoutline-none transition-all
+      div
+      div
+       label class=block text-purple-700 font-semibold mb-2🏫 Lớplabel input type=text id=player-class placeholder=Ví dụ 11A1 class=w-full px-4 py-3 rounded-xl border-2 border-purple-200 focusborder-purple-500 focusoutline-none transition-all
+      div
+     divbutton onclick=startGame() class=w-full py-4 bg-gradient-to-r from-purple-600 to-pink-500 text-white font-bold text-xl rounded-xl hoverfrom-purple-700 hoverto-pink-600 transition-all animate-pulse-custom shadow-lg 🚀 Bắt đầu chơi button
+     div class=mt-6 text-center
+      button onclick=showLeaderboard() class=text-purple-600 font-semibold hovertext-purple-800 transition-all 🏆 Xem bảng xếp hạng button
+     div
+    div
+   div!-- Game Screen --
+   div id=game-screen class=max-w-2xl mx-auto hidden
+    !-- Header --
+    div class=glass-card rounded-2xl p-4 mb-4 flex justify-between items-center
+     div class=flex items-center gap-3
+      div class=score-badge px-4 py-2 rounded-xl text-white font-bold
+       ⭐ span id=current-score0span điểm
+      div
+     div
+     div class=flex items-center gap-2 text-purple-700 font-semibold
+      span⏱️span span id=timer0000span
+     div
+     div class=text-purple-600 font-semibold
+      📝 span id=question-progress14span
+     div
+    div!-- Question Container --
+    div id=question-container class=glass-card rounded-3xl p-6 shadow-xl
+     !-- Question content will be dynamically inserted --
+    div!-- Check Button --
+    div class=mt-4 text-center
+     button id=check-btn onclick=checkAnswer() class=px-8 py-3 bg-gradient-to-r from-green-500 to-emerald-500 text-white font-bold text-lg rounded-xl hoverfrom-green-600 hoverto-emerald-600 transition-all shadow-lg disabledopacity-50 disabledcursor-not-allowed disabled ✅ Kiểm tra button
+    div!-- Feedback --
+    div id=feedback class=mt-4 hidden
+     div class=glass-card rounded-2xl p-4 text-center
+      span id=feedback-text class=font-bold text-lgspan
+     div
+    div!-- Next Button --
+    div id=next-container class=mt-4 text-center hidden
+     button onclick=nextQuestion() class=px-8 py-3 bg-gradient-to-r from-purple-600 to-pink-500 text-white font-bold text-lg rounded-xl hoverfrom-purple-700 hoverto-pink-600 transition-all shadow-lg Câu tiếp theo ➡️ button
+    div
+   div!-- Result Screen --
+   div id=result-screen class=max-w-lg mx-auto hidden
+    div class=glass-card rounded-3xl p-8 shadow-2xl animate-slide-in
+     div class=text-center
+      div id=result-emoji class=text-7xl mb-4
+       🎉
+      div
+      h2 class=text-3xl font-extrabold text-purple-700 mb-2Hoàn thành!h2
+      p id=result-name class=text-purple-500 font-semibold mb-6p
+      div class=grid grid-cols-2 gap-4 mb-6
+       div class=bg-gradient-to-br from-yellow-400 to-orange-500 rounded-2xl p-4 text-white
+        div class=text-4xl font-extrabold id=final-score
+         0
+        div
+        div class=font-semibold
+         Điểm số
+        div
+       div
+       div class=bg-gradient-to-br from-blue-400 to-cyan-500 rounded-2xl p-4 text-white
+        div class=text-4xl font-extrabold id=final-time
+         0000
+        div
+        div class=font-semibold
+         Thời gian
+        div
+       div
+      div
+      div class=bg-purple-50 rounded-2xl p-4 mb-6
+       h3 class=font-bold text-purple-700 mb-3📊 Thống kê chi tiếth3
+       div class=grid grid-cols-3 gap-2 text-sm
+        div class=bg-green-100 rounded-xl p-2
+         div class=text-green-600 font-bold id=correct-count
+          0
+         div
+         div class=text-green-500
+          Đúng
+         div
+        div
+        div class=bg-red-100 rounded-xl p-2
+         div class=text-red-600 font-bold id=wrong-count
+          0
+         div
+         div class=text-red-500
+          Sai
+         div
+        div
+        div class=bg-purple-100 rounded-xl p-2
+         div class=text-purple-600 font-bold id=accuracy
+          0%
+         div
+         div class=text-purple-500
+          Chính xác
+         div
+        div
+       div
+      div
+      div class=space-y-3
+       button onclick=restartGame() class=w-full py-3 bg-gradient-to-r from-purple-600 to-pink-500 text-white font-bold rounded-xl hoverfrom-purple-700 hoverto-pink-600 transition-all 🔄 Chơi lại button button onclick=showLeaderboard() class=w-full py-3 bg-gradient-to-r from-yellow-400 to-orange-500 text-white font-bold rounded-xl hoverfrom-yellow-500 hoverto-orange-600 transition-all 🏆 Bảng xếp hạng button
+      div
+     div
+    div
+   div!-- Leaderboard Screen --
+   div id=leaderboard-screen class=max-w-lg mx-auto hidden
+    div class=glass-card rounded-3xl p-8 shadow-2xl animate-slide-in
+     div class=text-center mb-6
+      div class=text-5xl mb-2
+       🏆
+      div
+      h2 class=text-2xl font-extrabold text-purple-700Bảng Xếp Hạngh2
+     div
+     div id=leaderboard-list class=space-y-3 mb-6 max-h-80 overflow-y-auto
+      !-- Leaderboard items will be inserted here --
+     div
+     div id=delete-confirmation class=hidden bg-red-50 rounded-2xl p-4 mb-4 border-2 border-red-200
+      p class=text-red-700 font-semibold mb-3⚠️ Nhập mật khẩu giáo viên để xóa bảng xếp hạngpinput type=password id=teacher-password placeholder=Mật khẩu... class=w-full px-4 py-2 rounded-xl border-2 border-red-200 focusborder-red-500 focusoutline-none mb-3
+      div id=password-error class=hidden text-red-600 text-sm font-semibold mb-3
+       ❌ Mật khẩu không đúng
+      div
+      div class=flex gap-2
+       button onclick=confirmDeleteLeaderboard() class=flex-1 py-2 bg-red-500 text-white font-bold rounded-xl hoverbg-red-600 transition-all Xóa button button onclick=cancelDeleteLeaderboard() class=flex-1 py-2 bg-gray-400 text-white font-bold rounded-xl hoverbg-gray-500 transition-all Hủy button
+      div
+     div
+     div class=flex gap-2
+      button onclick=backToStart() class=flex-1 py-3 bg-gradient-to-r from-purple-600 to-pink-500 text-white font-bold rounded-xl hoverfrom-purple-700 hoverto-pink-600 transition-all ⬅️ Quay lại button button onclick=showDeleteConfirmation() class=flex-1 py-3 bg-red-500 text-white font-bold rounded-xl hoverbg-red-600 transition-all 🗑️ Xóa BXH button
+     div
+    div
+   div!-- Sound Effect Container --
+   div id=confetti-container class=fixed inset-0 pointer-events-none z-50div
+  div
+  script
+     Game Configuration
+    const defaultConfig = {
+      game_title 'Quiz Hóa Học - Alcohol'
+    };
+    
+     Questions Data
+    const questions = [
+      {
+        id 1,
+        type 'multiple-choice',
+        part 'I',
+        question 'Công thức tổng quát của alcohol no, đơn chức, mạch hở là',
+        options [
+          { key 'A', text 'CₙH₂ₙO (n ≥ 1)' },
+          { key 'B', text 'CₙH₂ₙ₊₂O (n ≥ 1)' },
+          { key 'C', text 'CₙH₂ₙ₋₂O (n ≥ 2)' },
+          { key 'D', text 'CₙH₂ₙ₋₄O (n ≥ 6)' }
+        ],
+        answer 'B',
+        points 10
+      },
+      {
+        id 2,
+        type 'multiple-choice',
+        part 'I',
+        question 'Công thức hoá học của glycerol là',
+        options [
+          { key 'A', text 'C₂H₄(OH)₂' },
+          { key 'B', text 'C₃H₅(OH)₃' },
+          { key 'C', text 'C₂H₅OH' },
+          { key 'D', text 'CH₃OH' }
+        ],
+        answer 'B',
+        points 10
+      },
+      {
+        id 3,
+        type 'multiple-choice',
+        part 'I',
+        question 'Hợp chất CH₃OH có tên thay thế là',
+        options [
+          { key 'A', text 'Ethanol' },
+          { key 'B', text 'Methanol' },
+          { key 'C', text 'Propan-1-ol' },
+          { key 'D', text 'Phenol' }
+        ],
+        answer 'B',
+        points 10
+      },
+      {
+        id 4,
+        type 'true-false',
+        part 'II',
+        question 'Cho hợp chất hữu cơ (X) có công thức cấu tạo là CH₃-CH(OH)-CH₃.',
+        statements [
+          { key 'a', text '(X) có tên gọi thay thế là propan-2-ol.', answer true },
+          { key 'b', text 'Đây là một alcohol bậc II.', answer true },
+          { key 'c', text '(X) thuộc loại alcohol no, đa chức, mạch hở.', answer false },
+          { key 'd', text '(X) là đồng phân vị trí nhóm -OH với hợp chất propan-1-ol.', answer true }
+        ],
+        points 5  per correct statement
+      },
+      {
+        id 5,
+        type 'short-answer',
+        part 'III',
+        question 'Trong số các chất dưới đây, có mấy chất là alcohol bậc 1brspan class=font-mono bg-purple-100 px-2 py-1 roundedCH₃–CH₂–OH; CH₃CH(OH)–CH₃; CH₃–CH₂–CH₂–CH₂OHspan',
+        answer '2',
+        points 10
+      }
+    ];
+    
+     Game State
+    let gameState = {
+      playerName '',
+      playerClass '',
+      currentQuestion 0,
+      score 0,
+      answers {},
+      startTime null,
+      endTime null,
+      correctAnswers 0,
+      totalPossiblePoints 0
+    };
+    
+    let leaderboardData = [];
+    let timerInterval = null;
+    
+     Audio context for sound effects
+    let audioContext = null;
+    
+    function initAudio() {
+      try {
+        audioContext = new (window.AudioContext  window.webkitAudioContext)();
+      } catch (e) {
+        console.log('Audio not supported');
+      }
+    }
+    
+    function playSuccessSound() {
+      if (!audioContext) return;
+      try {
+        const oscillator = audioContext.createOscillator();
+        const gainNode = audioContext.createGain();
+        
+        oscillator.connect(gainNode);
+        gainNode.connect(audioContext.destination);
+        
+        oscillator.frequency.setValueAtTime(880, audioContext.currentTime);
+        oscillator.frequency.setValueAtTime(1108.73, audioContext.currentTime + 0.1);
+        oscillator.frequency.setValueAtTime(1318.51, audioContext.currentTime + 0.2);
+        
+        gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.4);
+        
+        oscillator.start(audioContext.currentTime);
+        oscillator.stop(audioContext.currentTime + 0.4);
+      } catch (e) {
+        console.log('Sound error');
+      }
+    }
+    
+    function playErrorSound() {
+      if (!audioContext) return;
+      try {
+        const oscillator = audioContext.createOscillator();
+        const gainNode = audioContext.createGain();
+        
+        oscillator.connect(gainNode);
+        gainNode.connect(audioContext.destination);
+        
+        oscillator.frequency.setValueAtTime(200, audioContext.currentTime);
+        oscillator.type = 'square';
+        
+        gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+        
+        oscillator.start(audioContext.currentTime);
+        oscillator.stop(audioContext.currentTime + 0.3);
+      } catch (e) {
+        console.log('Sound error');
+      }
+    }
+    
+    function createConfetti() {
+      const container = document.getElementById('confetti-container');
+      const colors = ['#fbbf24', '#22c55e', '#3b82f6', '#ec4899', '#8b5cf6'];
+      
+      for (let i = 0; i  30; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'confetti-particle';
+        particle.style.left = Math.random()  100 + '%';
+        particle.style.top = '50%';
+        particle.style.backgroundColor = colors[Math.floor(Math.random()  colors.length)];
+        particle.style.borderRadius = Math.random()  0.5  '50%'  '0';
+        particle.style.animationDelay = Math.random()  0.5 + 's';
+        container.appendChild(particle);
+        
+        setTimeout(() = particle.remove(), 1500);
+      }
+    }
+    
+    function startGame() {
+      const name = document.getElementById('player-name').value.trim();
+      const playerClass = document.getElementById('player-class').value.trim();
+      
+      if (!name  !playerClass) {
+        showInlineMessage('Vui lòng nhập đầy đủ họ tên và lớp!', 'error');
+        return;
+      }
+      
+      initAudio();
+      
+      gameState = {
+        playerName name,
+        playerClass playerClass,
+        currentQuestion 0,
+        score 0,
+        answers {},
+        startTime Date.now(),
+        endTime null,
+        correctAnswers 0,
+        totalPossiblePoints calculateTotalPoints()
+      };
+      
+      document.getElementById('start-screen').classList.add('hidden');
+      document.getElementById('game-screen').classList.remove('hidden');
+      
+      startTimer();
+      renderQuestion();
+    }
+    
+    function showInlineMessage(message, type) {
+      const existingMsg = document.querySelector('.inline-message');
+      if (existingMsg) existingMsg.remove();
+      
+      const msgDiv = document.createElement('div');
+      msgDiv.className = `inline-message mt-4 p-3 rounded-xl text-center font-semibold ${type === 'error'  'bg-red-100 text-red-600'  'bg-green-100 text-green-600'}`;
+      msgDiv.textContent = message;
+      
+      const startScreen = document.getElementById('start-screen');
+      startScreen.querySelector('.glass-card').appendChild(msgDiv);
+      
+      setTimeout(() = msgDiv.remove(), 3000);
+    }
+    
+    function calculateTotalPoints() {
+      return questions.reduce((total, q) = {
+        if (q.type === 'true-false') {
+          return total + (q.statements.length  q.points);
+        }
+        return total + q.points;
+      }, 0);
+    }
+    
+    function startTimer() {
+      const timerEl = document.getElementById('timer');
+      timerInterval = setInterval(() = {
+        const elapsed = Math.floor((Date.now() - gameState.startTime)  1000);
+        const minutes = Math.floor(elapsed  60).toString().padStart(2, '0');
+        const seconds = (elapsed % 60).toString().padStart(2, '0');
+        timerEl.textContent = `${minutes}${seconds}`;
+      }, 1000);
+    }
+    
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+    
+    function renderQuestion() {
+      const q = questions[gameState.currentQuestion];
+      const container = document.getElementById('question-container');
+      
+      document.getElementById('question-progress').textContent = 
+        `${gameState.currentQuestion + 1}${questions.length}`;
+      document.getElementById('current-score').textContent = gameState.score;
+      
+      let html = `
+        div class=mb-4
+          span class=inline-block px-3 py-1 bg-purple-100 text-purple-700 rounded-full text-sm font-bold mb-3
+            Phần ${q.part} - Câu ${q.id}
+          span
+          h3 class=text-lg font-bold text-gray-800${q.question}h3
+        div
+      `;
+      
+      if (q.type === 'multiple-choice') {
+        html += `div class=space-y-3`;
+        q.options.forEach(opt = {
+          html += `
+            button onclick=selectOption('${opt.key}') 
+                    id=option-${opt.key}
+                    class=option-btn w-full text-left px-4 py-3 rounded-xl border-2 border-purple-200 hoverborder-purple-500 bg-white font-medium transition-all
+              span class=inline-block w-8 h-8 rounded-full bg-purple-100 text-purple-700 text-center leading-8 mr-3 font-bold${opt.key}span
+              ${opt.text}
+            button
+          `;
+        });
+        html += `div`;
+      } else if (q.type === 'true-false') {
+        html += `div class=space-y-4`;
+        q.statements.forEach(stmt = {
+          html += `
+            div class=bg-gray-50 rounded-xl p-4
+              p class=font-medium text-gray-700 mb-3span class=font-bold text-purple-600${stmt.key})span ${stmt.text}p
+              div class=flex gap-3
+                button onclick=selectTrueFalse('${stmt.key}', true) 
+                        id=tf-${stmt.key}-true
+                        class=option-btn flex-1 px-4 py-2 rounded-xl border-2 border-green-200 hoverborder-green-500 bg-white font-semibold text-green-600 transition-all
+                        data-selected=false
+                  ✓ Đúng
+                button
+                button onclick=selectTrueFalse('${stmt.key}', false) 
+                        id=tf-${stmt.key}-false
+                        class=option-btn flex-1 px-4 py-2 rounded-xl border-2 border-red-200 hoverborder-red-500 bg-white font-semibold text-red-600 transition-all
+                        data-selected=false
+                  ✗ Sai
+                button
+              div
+            div
+          `;
+        });
+        html += `div`;
+      } else if (q.type === 'short-answer') {
+        html += `
+          div class=mt-4
+            input type=text id=short-answer-input 
+                   placeholder=Nhập câu trả lời của bạn
+                   oninput=onShortAnswerInput()
+                   class=w-full px-4 py-3 rounded-xl border-2 border-purple-200 focusborder-purple-500 focusoutline-none text-center text-2xl font-bold
+          div
+        `;
+      }
+      
+      container.innerHTML = html;
+      container.classList.add('animate-slide-in');
+      
+      document.getElementById('check-btn').disabled = true;
+      document.getElementById('feedback').classList.add('hidden');
+      document.getElementById('next-container').classList.add('hidden');
+      
+      gameState.answers[q.id] = q.type === 'true-false'  {}  null;
+    }
+    
+    function selectOption(key) {
+      const q = questions[gameState.currentQuestion];
+      gameState.answers[q.id] = key;
+      
+      q.options.forEach(opt = {
+        const btn = document.getElementById(`option-${opt.key}`);
+        if (opt.key === key) {
+          btn.classList.add('border-purple-500', 'bg-purple-50');
+        } else {
+          btn.classList.remove('border-purple-500', 'bg-purple-50');
+        }
+      });
+      
+      document.getElementById('check-btn').disabled = false;
+    }
+    
+    function selectTrueFalse(key, value) {
+      const q = questions[gameState.currentQuestion];
+      gameState.answers[q.id][key] = value;
+      
+       Update button styles
+      const trueBtn = document.getElementById(`tf-${key}-true`);
+      const falseBtn = document.getElementById(`tf-${key}-false`);
+      
+      if (value === true) {
+        trueBtn.classList.add('bg-green-200', 'border-green-500', 'font-extrabold');
+        falseBtn.classList.remove('bg-red-200', 'border-red-500', 'font-extrabold');
+      } else {
+        falseBtn.classList.add('bg-red-200', 'border-red-500', 'font-extrabold');
+        trueBtn.classList.remove('bg-green-200', 'border-green-500', 'font-extrabold');
+      }
+      
+       Check if all statements are answered
+      const allAnswered = q.statements.every(s = gameState.answers[q.id][s.key] !== undefined);
+      document.getElementById('check-btn').disabled = !allAnswered;
+    }
+    
+    function onShortAnswerInput() {
+      const input = document.getElementById('short-answer-input');
+      const q = questions[gameState.currentQuestion];
+      gameState.answers[q.id] = input.value.trim();
+      document.getElementById('check-btn').disabled = !input.value.trim();
+    }
+    
+    function checkAnswer() {
+      const q = questions[gameState.currentQuestion];
+      const userAnswer = gameState.answers[q.id];
+      let isCorrect = false;
+      let pointsEarned = 0;
+      let feedbackText = '';
+      
+      if (q.type === 'multiple-choice') {
+        isCorrect = userAnswer === q.answer;
+        if (isCorrect) {
+          pointsEarned = q.points;
+          feedbackText = `🎉 Chính xác! +${pointsEarned} điểm`;
+          gameState.correctAnswers++;
+        } else {
+          pointsEarned = -Math.floor(q.points  2);
+          feedbackText = `❌ Sai rồi! Đáp án đúng là ${q.answer}. ${pointsEarned} điểm`;
+        }
+        
+         Highlight correctwrong
+        q.options.forEach(opt = {
+          const btn = document.getElementById(`option-${opt.key}`);
+          if (opt.key === q.answer) {
+            btn.classList.add('bg-green-100', 'border-green-500', 'animate-correct');
+          } else if (opt.key === userAnswer && userAnswer !== q.answer) {
+            btn.classList.add('bg-red-100', 'border-red-500', 'animate-wrong');
+          }
+          btn.disabled = true;
+        });
+        
+      } else if (q.type === 'true-false') {
+        let correctCount = 0;
+        q.statements.forEach(stmt = {
+          const userVal = userAnswer[stmt.key];
+          const isStatementCorrect = userVal === stmt.answer;
+          
+          if (isStatementCorrect) {
+            correctCount++;
+            pointsEarned += q.points;
+          } else {
+            pointsEarned -= q.points;
+          }
+          
+           Highlight correctwrong
+          const trueBtn = document.getElementById(`tf-${stmt.key}-true`);
+          const falseBtn = document.getElementById(`tf-${stmt.key}-false`);
+          
+          if (stmt.answer === true) {
+            trueBtn.classList.add('bg-green-200', 'border-green-600');
+            if (userVal === false) falseBtn.classList.add('bg-red-200', 'border-red-600', 'animate-wrong');
+          } else {
+            falseBtn.classList.add('bg-green-200', 'border-green-600');
+            if (userVal === true) trueBtn.classList.add('bg-red-200', 'border-red-600', 'animate-wrong');
+          }
+        });
+        
+        isCorrect = correctCount === q.statements.length;
+        if (isCorrect) {
+          feedbackText = `🎉 Xuất sắc! Đúng tất cả! +${pointsEarned} điểm`;
+          gameState.correctAnswers++;
+        } else {
+          feedbackText = `📝 Đúng ${correctCount}${q.statements.length} câu. ${pointsEarned  0  '+'  ''}${pointsEarned} điểm`;
+          if (correctCount  0) gameState.correctAnswers += 0.5;
+        }
+        
+      } else if (q.type === 'short-answer') {
+        isCorrect = userAnswer === q.answer;
+        const input = document.getElementById('short-answer-input');
+        
+        if (isCorrect) {
+          pointsEarned = q.points;
+          feedbackText = `🎉 Chính xác! +${pointsEarned} điểm`;
+          input.classList.add('bg-green-100', 'border-green-500');
+          gameState.correctAnswers++;
+        } else {
+          pointsEarned = -Math.floor(q.points  2);
+          feedbackText = `❌ Sai rồi! Đáp án đúng là ${q.answer}. ${pointsEarned} điểm`;
+          input.classList.add('bg-red-100', 'border-red-500', 'animate-wrong');
+        }
+        input.disabled = true;
+      }
+      
+      gameState.score += pointsEarned;
+      if (gameState.score  0) gameState.score = 0;
+      
+      document.getElementById('current-score').textContent = gameState.score;
+      document.getElementById('current-score').parentElement.classList.add('animate-bounce-custom');
+      
+       Show feedback
+      const feedbackEl = document.getElementById('feedback');
+      const feedbackTextEl = document.getElementById('feedback-text');
+      feedbackTextEl.textContent = feedbackText;
+      feedbackTextEl.className = `font-bold text-lg ${isCorrect  'text-green-600'  'text-red-600'}`;
+      feedbackEl.classList.remove('hidden');
+      
+       Play sound
+      if (isCorrect) {
+        playSuccessSound();
+        if (q.type !== 'true-false'  isCorrect) {
+          createConfetti();
+        }
+      } else {
+        playErrorSound();
+      }
+      
+      document.getElementById('check-btn').classList.add('hidden');
+      document.getElementById('next-container').classList.remove('hidden');
+    }
+    
+    function nextQuestion() {
+      gameState.currentQuestion++;
+      
+      if (gameState.currentQuestion = questions.length) {
+        endGame();
+      } else {
+        document.getElementById('check-btn').classList.remove('hidden');
+        renderQuestion();
+      }
+    }
+    
+    async function endGame() {
+      stopTimer();
+      gameState.endTime = Date.now();
+      
+      const elapsed = Math.floor((gameState.endTime - gameState.startTime)  1000);
+      const minutes = Math.floor(elapsed  60).toString().padStart(2, '0');
+      const seconds = (elapsed % 60).toString().padStart(2, '0');
+      
+      document.getElementById('game-screen').classList.add('hidden');
+      document.getElementById('result-screen').classList.remove('hidden');
+      
+       Update result screen
+      document.getElementById('result-name').textContent = `${gameState.playerName} - ${gameState.playerClass}`;
+      document.getElementById('final-score').textContent = gameState.score;
+      document.getElementById('final-time').textContent = `${minutes}${seconds}`;
+      
+      const correctCount = Math.floor(gameState.correctAnswers);
+      const wrongCount = questions.length - correctCount;
+      const accuracy = Math.round((gameState.correctAnswers  questions.length)  100);
+      
+      document.getElementById('correct-count').textContent = correctCount;
+      document.getElementById('wrong-count').textContent = wrongCount;
+      document.getElementById('accuracy').textContent = accuracy + '%';
+      
+       Set emoji based on score
+      const emoji = accuracy = 80  '🏆'  accuracy = 50  '👍'  '💪';
+      document.getElementById('result-emoji').textContent = emoji;
+      
+       Save to leaderboard
+      if (window.dataSdk) {
+        if (leaderboardData.length = 999) {
+          console.log('Leaderboard limit reached');
+        } else {
+          const result = await window.dataSdk.create({
+            player_name gameState.playerName,
+            player_class gameState.playerClass,
+            score gameState.score,
+            time_seconds elapsed,
+            completed_at new Date().toISOString()
+          });
+          
+          if (!result.isOk) {
+            console.error('Failed to save score');
+          }
+        }
+      }
+      
+      playSuccessSound();
+      createConfetti();
+    }
+    
+    function restartGame() {
+      document.getElementById('result-screen').classList.add('hidden');
+      document.getElementById('start-screen').classList.remove('hidden');
+      document.getElementById('player-name').value = gameState.playerName;
+      document.getElementById('player-class').value = gameState.playerClass;
+    }
+    
+    function showLeaderboard() {
+      document.getElementById('start-screen').classList.add('hidden');
+      document.getElementById('result-screen').classList.add('hidden');
+      document.getElementById('game-screen').classList.add('hidden');
+      document.getElementById('leaderboard-screen').classList.remove('hidden');
+      
+      renderLeaderboard();
+    }
+    
+    function renderLeaderboard() {
+      const list = document.getElementById('leaderboard-list');
+      
+      if (leaderboardData.length === 0) {
+        list.innerHTML = `
+          div class=text-center text-purple-500 py-8
+            div class=text-4xl mb-2📭div
+            pChưa có kết quả nàop
+          div
+        `;
+        return;
+      }
+      
+       Sort by score (desc), then by time (asc)
+      const sorted = [...leaderboardData].sort((a, b) = {
+        if (b.score !== a.score) return b.score - a.score;
+        return a.time_seconds - b.time_seconds;
+      });
+      
+       Group by class
+      const byClass = {};
+      sorted.forEach(entry = {
+        if (!byClass[entry.player_class]) {
+          byClass[entry.player_class] = [];
+        }
+        byClass[entry.player_class].push(entry);
+      });
+      
+      let html = '';
+      
+       Overall top 5
+      html += `div class=mb-4h3 class=font-bold text-purple-700 mb-2🌟 Top 5 toàn bộh3`;
+      sorted.slice(0, 5).forEach((entry, i) = {
+        const medal = i === 0  '🥇'  i === 1  '🥈'  i === 2  '🥉'  '⭐';
+        const mins = Math.floor(entry.time_seconds  60).toString().padStart(2, '0');
+        const secs = (entry.time_seconds % 60).toString().padStart(2, '0');
+        html += `
+          div class=flex items-center gap-3 bg-gradient-to-r ${i === 0  'from-yellow-100 to-orange-100'  'from-white to-purple-50'} rounded-xl p-3 mb-2
+            span class=text-2xl${medal}span
+            div class=flex-1
+              div class=font-bold text-gray-800${entry.player_name}div
+              div class=text-sm text-gray-500${entry.player_class}div
+            div
+            div class=text-right
+              div class=font-bold text-purple-600${entry.score} điểmdiv
+              div class=text-xs text-gray-400${mins}${secs}div
+            div
+          div
+        `;
+      });
+      html += `div`;
+      
+       By class
+      Object.keys(byClass).sort().forEach(className = {
+        html += `div class=mb-4h3 class=font-bold text-purple-700 mb-2🏫 Lớp ${className}h3`;
+        byClass[className].slice(0, 3).forEach((entry, i) = {
+          const medal = i === 0  '🥇'  i === 1  '🥈'  '🥉';
+          const mins = Math.floor(entry.time_seconds  60).toString().padStart(2, '0');
+          const secs = (entry.time_seconds % 60).toString().padStart(2, '0');
+          html += `
+            div class=flex items-center gap-3 bg-white rounded-xl p-2 mb-1 border border-purple-100
+              span class=text-xl${medal}span
+              div class=flex-1 font-medium text-gray-700${entry.player_name}div
+              div class=text-purple-600 font-bold${entry.score}div
+              div class=text-xs text-gray-400${mins}${secs}div
+            div
+          `;
+        });
+        html += `div`;
+      });
+      
+      list.innerHTML = html;
+    }
+    
+    function backToStart() {
+      document.getElementById('leaderboard-screen').classList.add('hidden');
+      document.getElementById('start-screen').classList.remove('hidden');
+    }
+    
+    function showDeleteConfirmation() {
+      document.getElementById('delete-confirmation').classList.remove('hidden');
+      document.getElementById('password-error').classList.add('hidden');
+      document.getElementById('teacher-password').value = '';
+    }
+    
+    function cancelDeleteLeaderboard() {
+      document.getElementById('delete-confirmation').classList.add('hidden');
+      document.getElementById('teacher-password').value = '';
+      document.getElementById('password-error').classList.add('hidden');
+    }
+    
+    async function confirmDeleteLeaderboard() {
+      const password = document.getElementById('teacher-password').value;
+      const passwordError = document.getElementById('password-error');
+      
+       Check password
+      if (password !== '180898') {
+        passwordError.classList.remove('hidden');
+        document.getElementById('teacher-password').classList.add('border-red-500', 'bg-red-50');
+        return;
+      }
+      
+      if (!window.dataSdk) return;
+      
+       Delete all records from leaderboard
+      for (const record of leaderboardData) {
+        const result = await window.dataSdk.delete(record);
+        if (!result.isOk) {
+          console.error('Failed to delete record');
+        }
+      }
+      
+      leaderboardData = [];
+      document.getElementById('delete-confirmation').classList.add('hidden');
+      document.getElementById('teacher-password').value = '';
+      document.getElementById('password-error').classList.add('hidden');
+      renderLeaderboard();
+    }
+    
+     Data SDK Handler
+    const dataHandler = {
+      onDataChanged(data) {
+        leaderboardData = data;
+      }
+    };
+    
+     Element SDK Handler
+    const elementHandler = {
+      defaultConfig,
+      onConfigChange async (config) = {
+        const title = config.game_title  defaultConfig.game_title;
+        const titleEl = document.getElementById('game-title');
+        if (titleEl) titleEl.textContent = title;
+      },
+      mapToCapabilities (config) = ({
+        recolorables [],
+        borderables [],
+        fontEditable undefined,
+        fontSizeable undefined
+      }),
+      mapToEditPanelValues (config) = new Map([
+        ['game_title', config.game_title  defaultConfig.game_title]
+      ])
+    };
+    
+     Initialize SDKs
+    async function init() {
+      if (window.elementSdk) {
+        await window.elementSdk.init(elementHandler);
+      }
+      
+      if (window.dataSdk) {
+        const result = await window.dataSdk.init(dataHandler);
+        if (!result.isOk) {
+          console.error('Failed to initialize Data SDK');
+        }
+      }
+    }
+    
+    init();
+  script
+ script(function(){function c(){var b=a.contentDocumenta.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML=window.__CF$cv$params={r'9d90cfb92495b65f',t'MTc3Mjk2MjEyNC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='cdn-cgichallenge-platformscriptsjsdmain.js';document.getElementsByTagName('head')[0].appendChild(a);;b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechangefunction(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();scriptbody
+html
